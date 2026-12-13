@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Формула урона и ценность характеристик — AION 2</title>
+<meta name="description" content="Как AION 2 превращает характеристики в урон: конвейер расчёта одного удара, сколько DPS даёт +1%, пороги точности и крита, карта базовых и божественных характеристик.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Формула урона и ценность характеристик — AION 2">
+<meta property="og:description" content="Конвейер расчёта удара, ценность +1% в DPS, пороги точности и крита, карта характеристик.">
+<meta property="og:url" content="https://s0ft3r55.github.io/aion2-damage-formula/">
+<meta property="og:image" content="https://s0ft3r55.github.io/aion2-damage-formula/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/CormorantGaramond-cyrillic.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/CormorantGaramond-latin-ext.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/CormorantGaramond-latin.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/CormorantGaramond-base.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Inter-cyrillic.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Inter-latin-ext.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Inter-latin.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Inter-base.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/JetBrainsMono-cyrillic.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/JetBrainsMono-latin-ext.woff2) format('woff2');unicode-range:U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/JetBrainsMono-latin.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/JetBrainsMono-base.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#080d16;
+  --bg2:#0a0f1a;
+  --card:#0e1726;
+  --line:#1d2b41;
+  --line2:#16243a;
+  --txt:#dbe4f0;
+  --dim:#93a3bb;
+  --dim2:#7d8da3;
+  --gold:#eeb93e;
+  --gold-t:#f0be45;
+  --teal:#4a9fb4;
+  --tan:#7b6b52;
+}
+
+html{background:var(--bg);scroll-behavior:smooth}
+
+body{
+  max-width:1000px;margin:0 auto;background:var(--bg2);color:var(--txt);
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  padding:0 clamp(16px,4vw,40px) 56px;
+}
+
+/* ---------- header ---------- */
+.hero{padding-top:clamp(32px,6vw,56px);padding-bottom:34px}
+
+.badges{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.pill{height:24px;display:inline-flex;align-items:center;border-radius:12px;font-size:11.5px;letter-spacing:.02em;padding:0 14px;white-space:nowrap}
+.pill.gold{background:linear-gradient(90deg,#f3c14a,#eeb43c);color:#2b1f05;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.pill.ghost{border:1px solid #2c3a52;color:#93a3bb;background:#0d1522}
+.pill.ghost b{color:#c7d4e6;font-weight:500}
+
+h1{
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;
+  font-size:clamp(30px,5.6vw,47px);line-height:1.1;letter-spacing:.03em;
+  margin-bottom:18px;padding-bottom:.06em;
+  background:linear-gradient(180deg,#fbf3e2,#eeddb9 55%,#d8c297);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
+}
+.lead{color:#a9b7cc;font-size:clamp(14.5px,2vw,16px);line-height:1.72;max-width:775px}
+
+.take{
+  margin-top:32px;border:1px solid #1e2b41;border-radius:8px;background:var(--card);
+  padding:20px clamp(16px,3vw,30px) 22px;
+}
+.take .lbl{font-size:11px;letter-spacing:.16em;font-weight:700;color:#e9b846;text-transform:uppercase;margin-bottom:9px}
+.take p{color:#b9c6d8;font-size:14.5px;line-height:1.85}
+.g{color:var(--gold-t);font-weight:600}
+.t{color:#5fbccb;font-weight:600}
+
+/* ---------- toc ---------- */
+.toc{
+  position:sticky;top:0;z-index:10;display:flex;gap:6px 20px;flex-wrap:wrap;justify-content:center;
+  padding:11px 12px;margin:8px 0 0;
+  background:rgba(10,15,26,.92);backdrop-filter:blur(8px);
+  border-top:1px solid #1a2637;border-bottom:1px solid #1a2637;
+  font-size:12.5px;font-weight:500;letter-spacing:.02em;
+}
+.toc a{color:#8b9bb1;text-decoration:none;white-space:nowrap;transition:color .15s}
+.toc a:hover{color:#f0be45}
+
+/* ---------- sections ---------- */
+section{scroll-margin-top:60px}
+.sec{margin-top:clamp(40px,7vw,56px)}
+.eyebrow{font-size:11px;letter-spacing:.17em;font-weight:700;color:#d8a93c;text-transform:uppercase;margin-bottom:8px}
+h2{
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;
+  font-size:clamp(24px,4.4vw,32px);line-height:1.18;letter-spacing:.03em;
+  margin-bottom:12px;padding-bottom:.04em;
+  background:linear-gradient(180deg,#fdf6e7,#efdfbe 60%,#dcc79c);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));
+}
+.sub{color:var(--dim);font-size:14.5px;line-height:1.65;max-width:960px}
+
+/* ---------- formula strip ---------- */
+.fbarbox{
+  margin-top:26px;border:1px solid #1c2a40;border-radius:7px;background:var(--card);
+  padding:19px clamp(14px,2.5vw,26px);
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:clamp(11.5px,1.6vw,12.8px);
+  color:#f2ddc0;letter-spacing:.01em;line-height:1.75;overflow-x:auto;
+}
+.fbarbox .op{color:#c9b493}
+
+/* ---------- cards ---------- */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:19px;margin-top:26px}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:19px 18px 20px}
+.card .top{display:flex;gap:11px;align-items:center;margin-bottom:14px}
+.num{
+  flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:1px solid #e8b74a;
+  color:#f0c257;font-size:11.5px;font-weight:600;display:flex;align-items:center;justify-content:center;
+}
+.card h3{font-size:15.5px;font-weight:600;color:#eef3fb;letter-spacing:.01em}
+.mono{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:clamp(10.5px,1.5vw,12.1px);
+  line-height:1.62;color:#f0dcc2;background:#0a1220;border:1px solid var(--line2);
+  border-radius:5px;padding:10px 12px;margin-bottom:13px;overflow-x:auto;
+}
+.card p{font-size:13.2px;line-height:1.66;color:#9dabc0}
+
+.wide{margin-top:19px;border:1px solid #33405a;border-radius:8px;background:#0f1826;padding:19px clamp(16px,2.5vw,24px) 21px}
+.wide .top{display:flex;gap:11px;align-items:center;margin-bottom:13px}
+.wide h3{font-size:16px;font-weight:600;color:#f2f6fc}
+.wide .mono{margin-bottom:12px}
+.wide p{font-size:13.4px;color:#a2b0c5;line-height:1.7}
+
+/* ---------- legend ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;font-size:12.6px;color:#94a4ba}
+.legend span{display:flex;align-items:center;gap:9px}
+.sw{width:12px;height:12px;border-radius:2px;display:inline-block;flex:none}
+.sw.gold{background:#eeb93e}
+.sw.teal{background:#4a9fb4}
+.sw.tan{background:#7b6b52}
+.sw.grey{background:#6c7f99}
+
+/* ---------- value chart ---------- */
+.chart{margin-top:24px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:8px clamp(14px,2.5vw,26px) 20px}
+.row{display:grid;grid-template-columns:minmax(0,300px) 150px minmax(0,1fr);align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #162234}
+.row:last-of-type{border-bottom:none}
+.row .nam{font-size:14.6px;font-weight:600;color:#eaf1fa;line-height:1.35}
+.row .dec{font-size:12.7px;color:#8595ab;line-height:1.4;margin-top:3px}
+.row .val{font-size:14.4px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;letter-spacing:.01em}
+.row .val.gold{color:var(--gold-t)}
+.row .val.teal{color:#5cb8c8}
+.track{display:flex;height:14px;border-radius:3px;background:#1a2537;overflow:hidden}
+.track i{display:block;height:100%}
+.track .f{background:#eeb93e}
+.track .r{background:#7b6b52}
+.track .tf{background:#4a9fb4}
+.track .tr{background:#3b7c8d}
+.chartnote{border-top:1px solid #162234;margin-top:8px;padding:16px 0 2px;font-size:12.9px;color:#8d9db3;line-height:1.65}
+
+/* ---------- panels ---------- */
+.grid3b{display:grid;grid-template-columns:1.22fr 1.22fr .96fr;gap:19px;margin-top:24px;align-items:stretch}
+.panel{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:20px 22px 22px;min-width:0}
+.panel.hi{border-color:#3a4560}
+.panel h4{font-size:11px;letter-spacing:.16em;font-weight:700;color:#d8a93c;text-transform:uppercase;margin-bottom:12px}
+.panel h3{font-size:19px;font-weight:600;color:#f2f6fc;margin-bottom:12px;letter-spacing:.01em}
+.panel p{font-size:13px;line-height:1.72;color:#94a3b8}
+
+.tbl{width:100%;font-variant-numeric:tabular-nums}
+.tbl .hd,.tbl .rw{display:grid;align-items:center}
+.tbl .hd{background:#111c2c;color:#7f90a8;font-size:10.4px;letter-spacing:.11em;font-weight:600;text-transform:uppercase;padding:8px 9px;gap:10px}
+.tbl .rw{padding:10px 9px;border-bottom:1px solid #182436;gap:10px;font-size:12.4px;color:var(--txt)}
+.tbl .rw:last-child{border-bottom:none}
+.tbl .k{line-height:1.45}
+.tbl .v{color:var(--gold-t);font-weight:600;font-size:12.2px;text-align:right;white-space:nowrap}
+.tbl .v.dim2{color:#9aabc0;font-weight:500}
+.tbl .w{color:#8fa0b7;font-size:11.9px;line-height:1.5;text-align:right}
+.tbl .rt{text-align:right}
+.flat .hd,.flat .rw{grid-template-columns:34% 18% 1fr}
+.t-raid .hd,.t-raid .rw{grid-template-columns:48% 26% 26%}
+.t-mult .hd,.t-mult .rw{grid-template-columns:38% 34% 28%}
+.ttitle{font-size:17.5px;font-weight:600;color:#f2f6fc;margin-bottom:16px}
+
+.shards{padding-top:4px}
+.shards .big{font-size:26px;font-weight:700;color:#f2b93c;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.shards .cap{font-size:12.4px;color:#93a3b9;margin:2px 0 18px;line-height:1.5}
+
+.grid2{display:grid;grid-template-columns:1fr 1.06fr;gap:20px;margin-top:24px}
+.grid2 .panel{padding:20px 18px 22px}
+.grid2 .tbl .rw{font-size:11.7px}
+.grid2 .tbl .v{font-size:11.6px}
+.cellnote{font-size:12.4px;line-height:1.7;color:#8b9bb1;padding-top:14px}
+
+/* ---------- stat map ---------- */
+.slabel{font-size:10.8px;letter-spacing:.17em;font-weight:600;color:#7b8ba1;text-transform:uppercase;margin:32px 0 0}
+.grid3c{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-top:14px}
+.stat{border:1px solid #1c2a40;border-radius:8px;background:var(--card);padding:13px 18px 15px;min-width:0}
+.stat .ttl{display:flex;align-items:center;gap:9px;font-size:14.6px;font-weight:600;color:#eef3fb;flex-wrap:wrap}
+.stat .ttl .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.dot.dmg{background:#f0b93c}
+.dot.def{background:#6c7f99}
+.stat .ttl em{font-style:normal;font-size:11.6px;font-weight:400;color:#7f90a6;letter-spacing:.03em}
+.stat .eff{font-size:12.9px;color:#8b9bb1;margin-top:5px}
+.full{grid-column:1 / -1}
+
+/* ---------- rules ---------- */
+.rules{margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:19px}
+.rule{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:18px 20px 20px}
+.rule h3{font-size:14.8px;font-weight:600;color:#e9b846;margin-bottom:10px;line-height:1.35}
+.rule p{font-size:12.9px;line-height:1.72;color:#94a3b8}
+
+/* ---------- footer ---------- */
+.foot{margin-top:52px;border-top:1px solid #1a2637;padding-top:22px;color:var(--dim2);font-size:12.5px;line-height:1.78}
+.foot b{color:#c4d0e0;font-weight:600}
+.foot .src{margin-top:12px;color:#6f7f95}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .grid3b{grid-template-columns:1fr 1fr}
+  .grid3b .shards{grid-column:1 / -1}
+  .shards .cap{margin-bottom:10px}
+}
+
+@media (max-width:760px){
+  .grid3,.grid3c,.rules{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr 96px;grid-template-areas:"nam val" "track track";gap:8px 12px}
+  .row>div:first-child{grid-area:nam}
+  .row .val{grid-area:val}
+  .row .track{grid-area:track}
+}
+
+@media (max-width:560px){
+  body{font-size:15px}
+  .grid3,.grid3c,.rules,.grid3b{grid-template-columns:1fr}
+  .stat.full{grid-column:auto}
+  .toc{gap:5px 14px;font-size:11.5px;padding:9px 10px}
+  .legend{font-size:11.8px;gap:8px 18px}
+  .row .nam{font-size:13.8px}
+  .row .dec{font-size:11.9px}
+  .row .val{font-size:13.4px}
+  .tbl .hd{font-size:9px;letter-spacing:.05em;padding:7px 6px;gap:5px}
+  .tbl .rw{font-size:11.2px;padding:9px 6px;gap:5px}
+  .tbl .v{font-size:11px}
+  .tbl .w{font-size:10.8px}
+  .flat .hd,.flat .rw{grid-template-columns:32% 20% 1fr}
+  .t-raid .hd,.t-raid .rw{grid-template-columns:46% 27% 27%}
+  .t-mult .hd,.t-mult .rw{grid-template-columns:36% 34% 30%}
+  .panel{padding:18px 15px 20px}
+  .grid2 .panel{padding:16px 12px 18px}
+  .ttitle{font-size:15.5px}
+  .fbarbox{font-size:10.8px}
+  .mono{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="badges">
+    <span class="pill gold">AION 2 · PVE</span>
+    <span class="pill ghost"><b>Модель, проверенная сообществом</b> · дек 2026</span>
+  </div>
+  <h1>Формула урона и ценность характеристик</h1>
+  <p class="lead">Как AION 2 превращает ваши характеристики в урон, какая характеристика питает какой шаг формулы и сколько примерно DPS приносит ещё одно очко.</p>
+
+  <div class="take">
+    <div class="lbl">Коротко</div>
+    <p>Сначала доберите <b class="g">Accuracy</b> и <b class="g">Crit Hit</b> до целей. Дальше за каждый 1%: <b class="g">Double ≈ Front/Back Boost &gt; Weapon Dmg Boost &gt; Crit Dmg Boost &gt; Damage Boost ≈ Multi-Hit &gt; Perfect</b>. <b class="t">Combat Speed</b> стоит вровень с самыми топовыми строками.</p>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#pipeline">Конвейер расчёта</a>
+  <a href="#value">Ценность характеристик</a>
+  <a href="#thresholds">Пороги</a>
+  <a href="#map">Карта характеристик</a>
+  <a href="#rules">Правила</a>
+</nav>
+
+<main>
+
+<!-- ================= 1 PIPELINE ================= -->
+<section id="pipeline" class="sec">
+  <div class="eyebrow">1 · Конвейер расчёта</div>
+  <h2>Как складывается один удар</h2>
+  <p class="sub">Семь шагов в том порядке, в котором их нашли тестеры. Каждая карточка показывает, что происходит и какие характеристики подставляются.</p>
+
+  <div class="fbarbox">
+    <span class="op">Итог ≈ (</span> Атака × Коэф. умения + Плоский урон умения − Защита <span class="op">) ×</span> Пул Damage Boost × Крит × Double × Front/Back
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <div class="top"><span class="num">1</span><h3>Атака оружия</h3></div>
+      <div class="mono">Чистая атака × Weapon Dmg Boost × Multi-Hit × Power Shard</div>
+      <p>Чистая атака = оружие, щит, аксессуары, Soul Inscription и атака с манакамней. Max Attack и Perfect поднимают именно этот бросок оружия.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="num">2</span><h3>Масштабирование атаки</h3></div>
+      <div class="mono">( шаг 1 + Attack Bonus ) × Attack Increase %</div>
+      <p>Attack Increase % дают Might и Destruction [Zikel]. Attack Bonus минует шаг Weapon Dmg Boost, поэтому за очко стоит меньше.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="num">3</span><h3>Ситуационная атака</h3></div>
+      <div class="mono">+ PvE / Boss / Species / Front-Back Attack</div>
+      <p>Плоские прибавки уже после масштабирования. Не умножаются на Attack Increase %, а Front/Back или Species считаются только при выполненном условии.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="num">4</span><h3>Умение</h3></div>
+      <div class="mono">× Коэффициент умения + Плоский урон умения</div>
+      <p>Уровень умения в основном поднимает плоскую часть. Большой плоский урон важен, потому что дальше вычитается защита.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="num">5</span><h3>Защита</h3></div>
+      <div class="mono">− ( Защита − Penetration ) × 0.1</div>
+      <p>Коэффициент PvE 0.1, PvP 0.01. Вычитается один раз за применение умения, но не ниже 0. Penetration — единственная характеристика на этом шаге.</p>
+    </div>
+    <div class="card">
+      <div class="top"><span class="num">6</span><h3>Пул Damage Boost</h3></div>
+      <div class="mono">× ( 1 + Dmg + PvE + Boss + Species Boost − сопр. урону )</div>
+      <p>Всё складывается в один множитель, минус сопротивление урону у цели. Чем больше у вас уже набрано, тем меньше добавляет каждый следующий %.</p>
+    </div>
+  </div>
+
+  <div class="wide">
+    <div class="top"><span class="num">7</span><h3>Отдельные множители</h3></div>
+    <div class="mono">× Крит × Double × Front/Back × Element × Specialty</div>
+    <p>Каждый умножается сам по себе, поэтому они не размывают друг друга. Именно поэтому эти характеристики возглавляют график ценности.</p>
+  </div>
+</section>
+
+<!-- ================= 2 STAT VALUE ================= -->
+<section id="value" class="sec">
+  <div class="eyebrow">2 · Ценность характеристик</div>
+  <h2>Сколько DPS даёт +1%</h2>
+  <p class="sub">Эндгейм-сборка корейского сезона 1 против рейдовых боссов. Ваши числа сдвинутся вместе с вашими суммами, но порядок держится хорошо.</p>
+
+  <div class="legend">
+    <span><i class="sw gold"></i>Умножается отдельно: держит ценность</span>
+    <span><i class="sw teal"></i>Складывается в общий пул: слабеет с набором</span>
+    <span><i class="sw tan"></i>Проверенный диапазон</span>
+  </div>
+
+  <div class="chart">
+    <div class="row">
+      <div><div class="nam">Шанс Double</div><div class="dec">удар 2×, против ~30% сопротивления босса</div></div>
+      <div class="val gold">0.60–0.65%</div>
+      <div class="track"><i class="f" style="width:90.91%"></i><i class="r" style="width:7.58%"></i></div>
+    </div>
+    <div class="row">
+      <div><div class="nam">Front/Back Damage Boost</div><div class="dec">расчёт при ~75% времени действия</div></div>
+      <div class="val gold">0.57–0.65%</div>
+      <div class="track"><i class="f" style="width:86.36%"></i><i class="r" style="width:12.12%"></i></div>
+    </div>
+    <div class="row">
+      <div><div class="nam">Weapon Damage Boost</div><div class="dec">свой пул, умножает чистую атаку</div></div>
+      <div class="val gold">0.50–0.55%</div>
+      <div class="track"><i class="f" style="width:75.76%"></i><i class="r" style="width:7.58%"></i></div>
+    </div>
+    <div class="row">
+      <div><div class="nam">Critical Damage Boost</div><div class="dec">зависит от класса, против ~25% сопротивления босса</div></div>
+      <div class="val gold">0.40–0.60%</div>
+      <div class="track"><i class="f" style="width:60.61%"></i><i class="r" style="width:30.30%"></i></div>
+    </div>
+    <div class="row">
+      <div><div class="nam">Damage Boost (вкл. PvE, Boss)</div><div class="dec">при ~180% суммарного пула</div></div>
+      <div class="val teal">0.30–0.35%</div>
+      <div class="track"><i class="tf" style="width:45.45%"></i><i class="tr" style="width:7.58%"></i></div>
+    </div>
+    <div class="row">
+      <div><div class="nam">Шанс Multi-Hit</div><div class="dec">при 36–40%, точное место спорно</div></div>
+      <div class="val gold">~0.33%</div>
+      <div class="track"><i class="f" style="width:50%"></i></div>
+    </div>
+    <div class="row">
+      <div><div class="nam">Шанс Perfect</div><div class="dec">падает дальше по мере роста атаки</div></div>
+      <div class="val teal">~0.10%</div>
+      <div class="track"><i class="tf" style="width:15.15%"></i></div>
+    </div>
+    <div class="chartnote">Только PvP: PvP Damage Boost ≈ 0.6% за 1%. У некоторых классов с гарантированным критом Crit Damage Boost сдвигается к верхней границе своего диапазона.</div>
+  </div>
+
+  <div class="grid3b">
+    <div class="panel">
+      <h4>Вне графика</h4>
+      <h3>Combat Speed</h3>
+      <p>Чистой цифры на 1% нет, но модели характеристик ставят её на вершину линий оружия и щита, чуть впереди Weapon Damage Boost. Прирост идёт на классовых точках перелома анимаций (пока измерено только на KR). Высокий пинг съедает заметную часть её ценности. Потолок 200%.</p>
+    </div>
+    <div class="panel hi">
+      <div class="ttitle">Плоские характеристики, за 10 очков</div>
+      <div class="tbl flat">
+        <div class="hd"><div>Характеристика</div><div class="rt">DPS</div><div class="rt">Почему</div></div>
+        <div class="rw"><div class="k">Атака</div><div class="v">+0.17%</div><div class="w">получает Weapon Dmg Boost</div></div>
+        <div class="rw"><div class="k">Max Attack</div><div class="v">+0.13%</div><div class="w">поднимает потолок броска</div></div>
+        <div class="rw"><div class="k">Attack Bonus</div><div class="v">+0.10%</div><div class="w">минует Weapon Dmg Boost</div></div>
+        <div class="rw"><div class="k">PvE / Boss Attack</div><div class="v dim2">ниже</div><div class="w">добавляется после Attack %</div></div>
+      </div>
+    </div>
+    <div class="panel shards">
+      <h3>Power Shards</h3>
+      <div class="big">+4.65%</div>
+      <div class="cap">Обычный шард (указан как 5%)</div>
+      <div class="big">+8.9%</div>
+      <div class="cap">Превосходный шард (указан как 10%)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 THRESHOLDS ================= -->
+<section id="thresholds" class="sec">
+  <div class="eyebrow">3 · Пороги</div>
+  <h2>Сначала попади, потом критуй</h2>
+  <p class="sub">Accuracy борется с Block босса, Crit Hit — с его Crit Resist. Каждые 100 очков разрыва дают примерно 6–7% шанса, с убывающей отдачей.</p>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="ttitle">Рейдовые цели (корейский сервис)</div>
+      <div class="tbl t-raid">
+        <div class="hd"><div>Контент</div><div class="rt">Accuracy</div><div class="rt">Crit Hit</div></div>
+        <div class="rw"><div class="k">Корродированный объект дезактивации</div><div class="v">~2,350</div><div class="v">~2,500</div></div>
+        <div class="rw"><div class="k">Чаша Муспеля (сложно)</div><div class="v">~2,800</div><div class="v">~3,150</div></div>
+      </div>
+      <div class="cellnote">PvE Accuracy и Block Penetration идут в зачёт цели по Accuracy. Мировые боссы могут отличаться.</div>
+    </div>
+    <div class="panel">
+      <div class="ttitle">Множители и потолки</div>
+      <div class="tbl t-mult">
+        <div class="hd"><div>Эффект</div><div class="rt">PVE</div><div class="rt">PVP</div></div>
+        <div class="rw"><div class="k">Критический удар</div><div class="v">1.5× + Crit Dmg</div><div class="v">1.25×</div></div>
+        <div class="rw"><div class="k">Double (Smite)</div><div class="v">2×</div><div class="v">1.5×</div></div>
+        <div class="rw"><div class="k">Потолок шанса крита</div><div class="v">50% глобально</div><div class="v">80% на KR</div></div>
+        <div class="rw"><div class="k">Потолок снижения перезарядки</div><div class="v">60%</div><div class="v">тот же</div></div>
+      </div>
+      <div class="cellnote">Crit Dmg Boost прибавляется к базовым 150%: +10% → 1.60×, +25% → 1.75×, +50% → 2.00×, ещё до ~25% сопротивления босса.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4 STAT MAP ================= -->
+<section id="map" class="sec">
+  <div class="eyebrow">4 · Карта характеристик</div>
+  <h2>Куда идут базовые и божественные характеристики</h2>
+  <p class="sub">Каждое очко даёт +0.1% к каждому указанному эффекту, то есть 100 очков = +10%. Линейно, без порогов.</p>
+
+  <div class="legend" style="margin-top:18px">
+    <span><i class="sw gold"></i>Питает урон</span>
+    <span><i class="sw grey"></i>Защита или полезность</span>
+  </div>
+
+  <div class="slabel">Базовые характеристики</div>
+  <div class="grid3c">
+    <div class="stat"><div class="ttl"><i class="dot dmg"></i>Сила <em>Might</em></div><div class="eff">→ Attack Increase %</div></div>
+    <div class="stat"><div class="ttl"><i class="dot dmg"></i>Точность <em>Precision</em></div><div class="eff">→ Accuracy, Crit Hit</div></div>
+    <div class="stat"><div class="ttl"><i class="dot def"></i>Ловкость <em>Dexterity</em></div><div class="eff">→ Evasion, Block, Crit Resist</div></div>
+    <div class="stat"><div class="ttl"><i class="dot def"></i>Телосложение <em>Constitution</em></div><div class="eff">→ HP</div></div>
+    <div class="stat"><div class="ttl"><i class="dot def"></i>Интеллект <em>Intelligence</em></div><div class="eff">→ шанс эффектов состояния</div></div>
+    <div class="stat"><div class="ttl"><i class="dot def"></i>Сила воли <em>Willpower</em></div><div class="eff">→ сопротивление эффектам состояния</div></div>
+  </div>
+
+  <div class="slabel">Божественные характеристики</div>
+  <div class="grid3c">
+    <div class="stat"><div class="ttl"><i class="dot dmg"></i>Разрушение <em>Zikel</em></div><div class="eff">→ Attack Increase %, сопротивление Perfect</div></div>
+    <div class="stat"><div class="ttl"><i class="dot dmg"></i>Смерть <em>Triniel</em></div><div class="eff">→ Crit Hit, проникновение лечения</div></div>
+    <div class="stat"><div class="ttl"><i class="dot dmg"></i>Мудрость <em>Lumiel</em></div><div class="eff">→ шанс Double, меньше затраты MP</div></div>
+    <div class="stat"><div class="ttl"><i class="dot dmg"></i>Время <em>Siel</em></div><div class="eff">→ Combat Speed, сопротивление Double</div></div>
+    <div class="stat"><div class="ttl"><i class="dot dmg"></i>Свобода <em>Vaizel</em></div><div class="eff">→ Accuracy, Evasion</div></div>
+    <div class="stat"><div class="ttl"><i class="dot dmg"></i>Иллюзия <em>Kaisinel</em></div><div class="eff">→ снижение перезарядки, проникновение выносливости</div></div>
+    <div class="stat"><div class="ttl"><i class="dot dmg"></i>Справедливость <em>Nezekan</em></div><div class="eff">→ шанс Perfect, защита</div></div>
+    <div class="stat"><div class="ttl"><i class="dot def"></i>Жизнь <em>Yustiel</em></div><div class="eff">→ HP, восстановление</div></div>
+    <div class="stat"><div class="ttl"><i class="dot def"></i>Судьба <em>Marchutan</em></div><div class="eff">→ MP, шанс выносливости</div></div>
+    <div class="stat full"><div class="ttl"><i class="dot def"></i>Пространство <em>Israphel</em></div><div class="eff">→ Block, скорость передвижения</div></div>
+  </div>
+</section>
+
+<!-- ================= 5 RULES ================= -->
+<section id="rules" class="sec">
+  <div class="eyebrow">5 · Правила на пальцах</div>
+  <h2>Что формула значит для вашего снаряжения</h2>
+
+  <div class="rules">
+    <div class="rule">
+      <h3>Один пул = убывающая отдача</h3>
+      <p>Damage, PvE, Boss и Species Boost складываются. При сумме 200% +1% даёт +0.5%. При 120% тот же +1% даёт +0.83%.</p>
+    </div>
+    <div class="rule">
+      <h3>Свой пул = держит ценность</h3>
+      <p>Weapon Dmg Boost, Crit Dmg, Double, Front/Back и Element умножаются отдельно, поэтому накопление одного не ослабляет остальные.</p>
+    </div>
+    <div class="rule">
+      <h3>Penetration — плоская</h3>
+      <p>100 Penetration ≈ +10 урона за применение умения, до множителей. Лучше всего на быстрых, часто применяемых умениях, хуже всего на медленных «нюках».</p>
+    </div>
+    <div class="rule">
+      <h3>Perfect слабеет с ростом снаряжения</h3>
+      <p>Прирост за 1% = (Max − Min) ÷ [100 × (Max + Min)] от броска оружия. Бросок 500–700 даёт ~0.17%, а 2,000–2,200 — всего ~0.05%.</p>
+    </div>
+    <div class="rule">
+      <h3>DoT играют по другим правилам</h3>
+      <p>Урон со временем игнорирует защиту и Penetration, но никогда не критует, не даёт Double, Perfect или Multi-Hit.</p>
+    </div>
+    <div class="rule">
+      <h3>Скорость — это не перезарядка</h3>
+      <p>Combat Speed быстрее завершает анимации и применения. Снижение перезарядки (Illusion) быстрее возвращает умения. Разные характеристики, обе полезны.</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>Читайте с оговоркой:</b> NCSOFT никогда не публиковала формулу. Всё здесь — оценка сообщества по корейским и тайваньским тестам (сезон 1, идеальная сборка 50 уровня), поэтому на глобале числа сдвигаются вместе с вашими суммами. Сообщается, что Double и Perfect никогда не попадают на один удар, хотя любой из них может критовать.
+    <div class="src">Источники: thegameswiki.com, gameplay.tips, expcarry.com, Inven (доска советов по AION 2), metabot.gg, timesaver.gg.</div>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
